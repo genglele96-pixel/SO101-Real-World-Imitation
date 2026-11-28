@@ -712,5 +712,46 @@
     "width": 960,
     "height": 600,
     "duration_seconds": 18.8
+  },
+  {
+    "asset": "media/so101/showcase/deployment-trial03.mp4",
+    "sha256": "e5b9b7b89b97e8d88cfb638d896badb4eb4070d9326f292cb94a8c26af0bd761",
+    "bytes": 3136754,
+    "sources": [
+      {
+        "dataset_relative_path": "eval_medicine_box_black_050000_trial03/videos/chunk-000/observation.images.fixed/episode_000000.mp4",
+        "sha256": "5babc6c96f0df36a9371fad5916242d8af2601c6a62ea8c30b250d30ca918dcd",
+        "mtime_local": "2026-09-29T17:36:48",
+        "decoded_frames": 367,
+        "fps": "30",
+        "width": 640,
+        "height": 480,
+        "duration_seconds": 12.233333333333333
+      },
+      {
+        "dataset_relative_path": "eval_medicine_box_black_050000_trial03/videos/chunk-000/observation.images.handeye/episode_000000.mp4",
+        "sha256": "584caf88201c221ee76eb48504fa22b434ac2dd4ca509ebc01639341465ed169",
+        "mtime_local": "2026-09-29T17:36:52",
+        "decoded_frames": 367,
+        "fps": "30",
+        "width": 640,
+        "height": 480,
+        "duration_seconds": 12.233333333333333
+      }
+    ],
+    "transformations": "Cropped 1280x480 at x=0, y=76 from deployment-trial03-two-view.mp4. Both camera views and the full recording interval are retained at the original frame timestamps.",
+    "control_label": "SmolVLA model deployment; failure observation, human hand at end",
+    "playback_speed": 1,
+    "time_cuts": false,
+    "missing_handeye_frames": 0,
+    "policy_type": "smolvla",
+    "control_mode": "model_inference",
+    "policy_identity_source": "maintainer_confirmation",
+    "checkpoint_sha256": null,
+    "decoded_frames": 367,
+    "fps": "30",
+    "width": 1280,
+    "height": 480,
+    "duration_seconds": 12.233333333333333
   }
 ]

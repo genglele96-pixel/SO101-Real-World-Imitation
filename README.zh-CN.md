@@ -4,27 +4,38 @@
 
 用 SO-101 夹起绿色药盒，再放进黑色目标区。我参与了主从臂的真机示教采集（[@genglele96-pixel](https://github.com/genglele96-pixel)）。团队用同一批数据训练 ACT 和 SmolVLA，各运行 **50,000 步**。[实验记录与署名](docs/so101/provenance.md)
 
-## 真机抓放
+## 采集方式与数据量
 
-<p align="center">
-  <a href="media/so101/deployment-trial06.mp4?raw=true"><img src="media/so101/showcase/deployment-trial06.jpg" width="640" alt="真实 SO-101 在黑色目标区上方夹持绿色药盒"></a>
-</p>
-
-点击图片可看完整的 18.77 秒固定相机原片。Trial 06 记录机械臂接近、夹起和放下药盒，原项目依据维护者确认将该回合标为 SmolVLA。留存的是选录回合，真机汇总成功率留空。[固定相机 MP4](media/so101/deployment-trial06.mp4?raw=true) · [关节记录](media/so101/deployment-trial06-telemetry.mp4?raw=true) · [试验清单](results/so101/physical_trials.csv)
-
-## 示教采集
-
-固定相机拍摄整个工作区，腕部相机跟随夹爪。Episode 54 保留两路完整画面和原速的 12.23 秒遥操作过程。[双视角示教 MP4](media/so101/showcase/teleoperation-episode54.mp4?raw=true) · [采集流程](docs/so101/setup.md)
+1. 标定 SO-101 主从臂并检查跟随。示教者手动移动主动臂，从动臂跟随完成接近、夹取绿色药盒和放入黑色目标区。
+2. 固定 RGB 相机拍摄工作区，腕部 RGB 相机拍摄夹爪附近。LeRobot 沿同一数据集时间轴保存两路图像、六路实测位置和发给从动臂的六路位置指令，其中包括夹爪。
+3. 按示教回合保存 Parquet 状态与动作数据，以及两路 MP4。录制后核对帧数、时间戳和视频可读性。[采集命令与标定流程](docs/so101/setup.md#data-collection) · [第 54 号遥操作示教](media/so101/showcase/teleoperation-episode54.mp4?raw=true)
 
 | 项目 | 公开记录 |
 | --- | --- |
 | 设备 | SO-101 主动臂与从动臂 |
 | 观测 | 固定和腕部 RGB，640×480、30 FPS，记录六路实测位置 |
 | 动作 | 六路位置指令，包含夹爪 |
-| 数据规模 | 55 个示教回合、20,512 个控制帧、110 段相机视频 |
-| 格式与划分 | LeRobot v2.1，每回合保存 Parquet 和双路 MP4，55 个回合均用于训练 |
+| 数据规模 | **55 个示教回合、20,512 个控制帧、110 段相机视频** |
+| 录制时长 | 共 11.40 分钟，单回合为 9.30–13.37 秒 |
+| 格式与划分 | LeRobot v2.1，55 个回合均用于训练 |
 
 公开版提供数据元信息、审计记录和选录视频。完整原始数据与训练权重在 Git 仓库之外保存。[数据元信息](results/so101/dataset/info.json) · [数据审计](results/so101/dataset/audit.json)
+
+## 真机测试视频
+
+原项目维护者将下列上机录像标为 SmolVLA。两段是选录回合，真机汇总成功率留空。[试验清单](results/so101/physical_trials.csv)
+
+### Trial 06 · 夹取并放入目标区
+
+https://github.com/user-attachments/assets/dce42eb0-fde5-4dd7-9171-9e3d30ed2ca4
+
+固定相机记录了机械臂接近、夹起和放下药盒的过程，时长 18.77 秒。[固定相机 MP4](media/so101/deployment-trial06.mp4?raw=true) · [关节位置记录](media/so101/deployment-trial06-telemetry.mp4?raw=true)
+
+### Trial 03 · 药盒翻倒
+
+https://github.com/user-attachments/assets/894159d8-e838-43f9-b7b2-b1e4407f14c0
+
+12.23 秒的双视角里，药盒在尝试夹取时翻倒，留在目标区外。末段有人手入镜。[双视角 MP4](media/so101/showcase/deployment-trial03.mp4?raw=true)
 
 ## 训练方法与结果
 

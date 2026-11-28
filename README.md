@@ -4,27 +4,38 @@
 
 A physical SO-101 picks up a green medicine box and places it in a marked area. I helped collect the leader–follower demonstrations for this team experiment as [@genglele96-pixel](https://github.com/genglele96-pixel). The team trained ACT and SmolVLA on the same data for **50,000 steps each**. [Project history and credits](docs/so101/provenance.md)
 
-## Real-robot pick-and-place
+## Data collection
 
-<p align="center">
-  <a href="media/so101/deployment-trial06.mp4?raw=true"><img src="media/so101/showcase/deployment-trial06.jpg" width="640" alt="A physical SO-101 holding the green box above the black target area"></a>
-</p>
-
-Trial 06 shows the approach, lift and placement in 18.77 seconds. Upstream attributes the run to SmolVLA based on maintainer confirmation. The available records cover selected trials, and the aggregate physical success rate remains unreported. [Fixed-camera MP4](media/so101/deployment-trial06.mp4?raw=true) · [Joint telemetry](media/so101/deployment-trial06-telemetry.mp4?raw=true) · [Trial inventory](results/so101/physical_trials.csv)
-
-## Demonstration data
-
-During collection, the fixed camera covers the workspace and the wrist camera follows the gripper. Both views of the 12.23-second Episode 54 are available at their original speed. [Two-view teleoperation MP4](media/so101/showcase/teleoperation-episode54.mp4?raw=true) · [Collection and calibration](docs/so101/setup.md)
+1. Calibrate the SO-101 leader and follower and check that the follower tracks the leader. The operator moves the leader arm by hand to pick up the green box and place it in the target area.
+2. Record the workspace with a fixed RGB camera and the gripper with a wrist RGB camera. For each control step, LeRobot stores both views on the dataset timeline, the six measured positions and the six position commands sent to the follower, including the gripper.
+3. Save each episode's state and actions in Parquet and its camera streams as separate MP4s. The audit checks frame counts, timestamps and readable camera videos. [Recording procedure](docs/so101/setup.md#data-collection) · [Teleoperation example, Episode 54](media/so101/showcase/teleoperation-episode54.mp4?raw=true)
 
 | Dataset | Recorded configuration |
 | --- | --- |
 | Hardware | SO-101 leader and follower |
 | Observations | Fixed and wrist RGB at 640×480 and 30 FPS, with six joint positions |
 | Actions | Six commanded joint positions |
-| Demonstrations | 55 episodes, 20,512 control frames, 110 camera videos |
-| Storage and split | LeRobot v2.1 with Parquet and per-camera MP4. All 55 episodes were in the training split. |
+| Demonstrations | **55 episodes**, **20,512 control frames**, **110 camera videos** |
+| Recorded duration | 11.40 min in total, 9.30–13.37 s per episode |
+| Format and split | LeRobot v2.1. All 55 episodes were used for training. |
 
 The repository includes dataset metadata, audit results and selected videos. The complete dataset and trained weights were kept outside Git. [Dataset metadata](results/so101/dataset/info.json) · [Dataset audit](results/so101/dataset/audit.json)
+
+## Real-robot test videos
+
+Both recordings are from deployments attributed to SmolVLA by the original project's maintainer. They show selected runs. The aggregate physical success rate remains unreported. [Trial inventory](results/so101/physical_trials.csv)
+
+### Trial 06 · Grasp and place
+
+https://github.com/user-attachments/assets/dce42eb0-fde5-4dd7-9171-9e3d30ed2ca4
+
+The fixed camera shows the arm picking up the box and placing it in the target area over 18.77 seconds. [Original MP4](media/so101/deployment-trial06.mp4?raw=true) · [Joint telemetry](media/so101/deployment-trial06-telemetry.mp4?raw=true)
+
+### Trial 03 · Box tips before placement
+
+https://github.com/user-attachments/assets/894159d8-e838-43f9-b7b2-b1e4407f14c0
+
+The box tips during the grasp attempt and stays outside the target area. A hand enters near the end of the 12.23-second recording. [Two-view MP4](media/so101/showcase/deployment-trial03.mp4?raw=true)
 
 ## Training
 

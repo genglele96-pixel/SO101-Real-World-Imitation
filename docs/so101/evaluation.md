@@ -59,7 +59,7 @@ The deployment recordings use SmolVLA on the SO-101. Their source directories ca
 | 07 | 563 | 563 / 115 | 0 | Box tips; wrist ends early |
 | 08 | — | — / — | 0 | No saved episode |
 
-Trial06 supplies the homepage recording. Training episode54 is human teleoperation. Demonstration replay resends recorded targets; scripted control uses handwritten targets. Neither category is presented as model inference. Directory numbers and selected clips cannot establish a complete autonomous attempt count.
+The homepage shows Trials 06 and 03. Training episode54 is human teleoperation. Demonstration replay resends recorded targets; scripted control uses handwritten targets. Neither category is presented as model inference. Directory numbers and selected clips cannot establish a complete autonomous attempt count.
 
 | Physical evaluation | Result |
 | --- | --- |
@@ -89,15 +89,16 @@ The fixed view contains 563 frames (18.77 s); the wrist view contains 426 (14.20
 | `deployment-trial06-two-view.*` | Equal-size views, with the missing wrist interval marked |
 | `deployment-trial04-two-view.*` | Full 12.63 s; cable handling and reset included |
 | `deployment-trial03-two-view.*` | Full 12.23 s; box tips before placement |
+| `showcase/deployment-trial03.mp4` | The same Trial 03 footage with the text bands cropped |
 | `teleoperation-episode54.*` | Full 12.23 s human demonstration |
 | `showcase/teleoperation-episode54.mp4` | Same 367 frames at 30 FPS with the text bands cropped from the original two-view recording |
-| `showcase/deployment-trial06.jpg` | Fixed-camera frame 385 from the native Trial 06 MP4, used as the homepage cover |
+| `showcase/deployment-trial06.jpg` | Archived fixed-camera frame 385 from the native Trial 06 MP4 |
 | `task-sequence.webp` | Trial06 fixed frames 241, 321, 401, 482 |
 | `camera-inputs.webp` | Both views at frame210 of demonstration54 |
 
 All videos play at 1× without time cuts. The original two-view composites are 1280×600 at 30 FPS. Their GIFs are 768×360 at 10 FPS. Camera orientation and field of view stay unchanged. Display sharpness is limited by the original focus and compression. The native 640×480 video remains available.
 
-The clean Episode 54 edit uses `crop=1280:480:0:76` on the 1280×600 two-view video. This keeps the full image from each camera and the original timestamps. The homepage cover opens the native 640×480 Trial 06 video. [Clean demonstration](../../media/so101/showcase/teleoperation-episode54.mp4) · [Native deployment footage](../../media/so101/deployment-trial06.mp4)
+The clean Episode 54 and Trial 03 edits use `crop=1280:480:0:76` on their 1280×600 two-view source videos. Each edit keeps the full image from each camera and the original timestamps. The homepage embeds the native 640×480 Trial 06 video and the clean Trial 03 video. [Clean demonstration](../../media/so101/showcase/teleoperation-episode54.mp4) · [Trial 06](../../media/so101/deployment-trial06.mp4) · [Trial 03](../../media/so101/showcase/deployment-trial03.mp4)
 
 The [media manifest](../../results/so101/media_manifest.json) records source SHA256 hashes, frame counts and processing. Source times are preserved file modification times, not authenticated capture dates. Selected MP4s use H.264 and ordinary Git storage; GIFs provide GitHub previews.
 
