@@ -1,0 +1,2 @@
+# Keep the cropped README video directly downloadable, like the source MP4s.
+*.mp4 -filter -diff -merge -text

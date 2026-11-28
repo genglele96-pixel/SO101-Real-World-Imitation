@@ -2,17 +2,19 @@
 
 [English](README.md) · [原项目](https://github.com/Turbo176/SO101-Imitation-Learning)
 
-使用 SO-101 主从臂和固定、腕部两路 RGB 相机采集遥操作示教。任务是夹起绿色药盒并放入黑色目标区。团队使用这批数据对 ACT 和 SmolVLA 各训练 **50,000 步**，并保存了训练日志、离线诊断和部分真机录像。
+用 SO-101 夹起绿色药盒，再放进黑色目标区。我参与了主从臂的真机示教采集（[@genglele96-pixel](https://github.com/genglele96-pixel)）。团队用同一批数据训练 ACT 和 SmolVLA，各运行 **50,000 步**。[实验记录与署名](docs/so101/provenance.md)
 
-**我的贡献**　[@genglele96-pixel](https://github.com/genglele96-pixel) 作为项目协作者，参与了 SO-101 真机示教数据采集。下文的数据规模和模型结果属于团队实验。[实验记录与署名](docs/so101/provenance.md)
-
-## 双视角真机示教
+## 真机抓放
 
 <p align="center">
-  <a href="media/so101/teleoperation-episode54.mp4?raw=true"><img src="media/so101/teleoperation-episode54.gif" width="800" alt="固定与腕部相机记录的 SO-101 人工遥操作抓放示教"></a>
+  <a href="media/so101/deployment-trial06.mp4?raw=true"><img src="media/so101/showcase/deployment-trial06.jpg" width="640" alt="真实 SO-101 在黑色目标区上方夹持绿色药盒"></a>
 </p>
 
-**Episode 54** 是一段 12.23 秒的原速遥操作录像。点击动图可打开 MP4。[设备配置与采集流程](docs/so101/setup.md)
+点击图片可看完整的 18.77 秒固定相机原片。Trial 06 记录机械臂接近、夹起和放下药盒，原项目依据维护者确认将该回合标为 SmolVLA。留存的是选录回合，真机汇总成功率留空。[固定相机 MP4](media/so101/deployment-trial06.mp4?raw=true) · [关节记录](media/so101/deployment-trial06-telemetry.mp4?raw=true) · [试验清单](results/so101/physical_trials.csv)
+
+## 示教采集
+
+固定相机拍摄整个工作区，腕部相机跟随夹爪。Episode 54 保留两路完整画面和原速的 12.23 秒遥操作过程。[双视角示教 MP4](media/so101/showcase/teleoperation-episode54.mp4?raw=true) · [采集流程](docs/so101/setup.md)
 
 | 项目 | 公开记录 |
 | --- | --- |
@@ -24,20 +26,22 @@
 
 公开版提供数据元信息、审计记录和选录视频。完整原始数据与训练权重在 Git 仓库之外保存。[数据元信息](results/so101/dataset/info.json) · [数据审计](results/so101/dataset/audit.json)
 
-## 训练与真机部署记录
+## 训练方法与结果
 
-ACT 使用 100 步动作块，SmolVLA 接收图像、关节状态与任务指令，使用 50 步动作块。两条训练配置均使用这批示教数据，仓库提供参数、日志和部署工具。[训练指南](docs/so101/training.md) · [部署指南](docs/so101/deployment.md)
+| 策略 | 参数更新方式 | 训练目标 |
+| --- | --- | --- |
+| ACT | 用 ImageNet 权重初始化 ResNet-18，视觉骨干和 ACT 策略网络一起训练 | 动作重建 L1 + 10 × KL |
+| SmolVLA | 冻结视觉语言主干，更新动作专家、状态与动作投影和动作时间 MLP | 流匹配 MSE |
 
-| 50k 检查点 | 归一化 MAE ↓ | 归一化 RMSE ↓ | 各关节平均 R² ↑ |
-| --- | ---: | ---: | ---: |
-| ACT | 0.07877 | 0.13021 | 0.97642 |
-| SmolVLA | 0.06887 | 0.12566 | 0.97702 |
+两组均由优化器直接更新可训练权重，归档配置没有 LoRA 适配器。SmolVLA 历史运行的初始权重来源缺少启动记录，文档分别列出归档配置和可执行的新训练配方。[参数配置与源码](docs/so101/training.md#parameter-updates)
 
-离线诊断从 5 个训练回合中取 **15 个观测点**，将预测的前 50 步动作和示教目标比较。归一化误差按各关节在训练数据中的动作标准差计算。指标反映训练样本上的动作拟合。真机留存的是选录回合，缺少完整尝试清单，因此真机汇总成功率留空。[诊断方法与试验记录](docs/so101/evaluation.md) · [指标 CSV](results/so101/checkpoint_metrics.csv)
+![ACT 与 SmolVLA 的训练损失，各自使用独立纵轴](media/so101/paper/training-loss.png)
 
-[![SO-101 真机接近、抬升、下放和松夹画面](media/so101/task-sequence.webp)](media/so101/deployment-trial06-telemetry.mp4?raw=true)
+**训练损失。** 两个面板各用独立的对数纵轴，展示各自训练目标的变化。[下载矢量 PDF](media/so101/paper/training-loss.pdf)
 
-**Trial 06** 的固定视角保留 18.77 秒，腕部录像在 14.20 秒结束，视频对后段缺失区间做了标注。曲线记录六路实测位置和发送目标。原项目依据维护者确认将该录像标为 SmolVLA。[Trial 06 真机视频](media/so101/deployment-trial06-telemetry.mp4?raw=true) · [Trial 03 未完成放置](media/so101/deployment-trial03-two-view.mp4?raw=true) · [真机录像清单](results/so101/physical_trials.csv)
+![两个策略在相同示教观测上的检查点动作误差](media/so101/paper/checkpoint-action-fit.png)
+
+**检查点动作误差。** 两个策略使用同一组观测和示教目标比较未来 50 步预测。样本来自 5 个训练回合，共 15 个观测点。50k 时，ACT 和 SmolVLA 的归一化 MAE 分别为 0.07877 和 0.06887。[下载矢量 PDF](media/so101/paper/checkpoint-action-fit.pdf) · [指标 CSV](results/so101/checkpoint_metrics.csv) · [诊断方法](docs/so101/evaluation.md#diagnostic-method)
 
 ## 复算指标与复现实验
 
@@ -47,6 +51,8 @@ ACT 使用 100 步动作块，SmolVLA 接收图像、关节状态与任务指令
 python -m pip install numpy
 python scripts/so101/verify_results.py
 ```
+
+安装 Matplotlib 后运行 `python scripts/so101/plot_paper_results.py` 可以重绘两张训练图。[绘图数据与参考](docs/so101/evaluation.md#paper-style-figures)
 
 | 指南 | 内容 |
 | --- | --- |

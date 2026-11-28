@@ -2,17 +2,19 @@
 
 [简体中文](README.zh-CN.md) · [Original project](https://github.com/Turbo176/SO101-Imitation-Learning)
 
-Physical SO-101 pick-and-place using leader–follower demonstrations and two RGB cameras. The task is to pick up a green medicine box and place it in the black target area. The team used the collected demonstrations to train ACT and SmolVLA to **50,000 steps each**.
+A physical SO-101 picks up a green medicine box and places it in a marked area. I helped collect the leader–follower demonstrations for this team experiment as [@genglele96-pixel](https://github.com/genglele96-pixel). The team trained ACT and SmolVLA on the same data for **50,000 steps each**. [Project history and credits](docs/so101/provenance.md)
 
-[@genglele96-pixel](https://github.com/genglele96-pixel) contributed to collecting the real-robot demonstrations. The dataset totals and model results below describe the **team experiment**. [Project history and credits](docs/so101/provenance.md)
-
-## Real-robot demonstrations
+## Real-robot pick-and-place
 
 <p align="center">
-  <a href="media/so101/teleoperation-episode54.mp4?raw=true"><img src="media/so101/teleoperation-episode54.gif" width="800" alt="Fixed and wrist views of a human-teleoperated SO-101 picking and placing a green medicine box"></a>
+  <a href="media/so101/deployment-trial06.mp4?raw=true"><img src="media/so101/showcase/deployment-trial06.jpg" width="640" alt="A physical SO-101 holding the green box above the black target area"></a>
 </p>
 
-**Episode 54** is a 12.23-second, original-speed teleoperation recording. Click the preview to open the MP4. [Collection and calibration guide](docs/so101/setup.md)
+Trial 06 shows the approach, lift and placement in 18.77 seconds. Upstream attributes the run to SmolVLA based on maintainer confirmation. The available records cover selected trials, and the aggregate physical success rate remains unreported. [Fixed-camera MP4](media/so101/deployment-trial06.mp4?raw=true) · [Joint telemetry](media/so101/deployment-trial06-telemetry.mp4?raw=true) · [Trial inventory](results/so101/physical_trials.csv)
+
+## Demonstration data
+
+During collection, the fixed camera covers the workspace and the wrist camera follows the gripper. Both views of the 12.23-second Episode 54 are available at their original speed. [Two-view teleoperation MP4](media/so101/showcase/teleoperation-episode54.mp4?raw=true) · [Collection and calibration](docs/so101/setup.md)
 
 | Dataset | Recorded configuration |
 | --- | --- |
@@ -24,20 +26,22 @@ Physical SO-101 pick-and-place using leader–follower demonstrations and two RG
 
 The repository includes dataset metadata, audit results and selected videos. The complete dataset and trained weights were kept outside Git. [Dataset metadata](results/so101/dataset/info.json) · [Dataset audit](results/so101/dataset/audit.json)
 
-## Training and deployment
+## Training
 
-ACT and SmolVLA used the same demonstration dataset. ACT predicts 100-step action chunks, and SmolVLA uses images, joint state and the task instruction to predict 50-step chunks. The repository includes the saved training configurations, training logs, model checks and recording tools. [Training guide](docs/so101/training.md) · [Deployment guide](docs/so101/deployment.md)
+| Policy | Parameter updates | Objective |
+| --- | --- | --- |
+| ACT | Joint training of the ImageNet-initialized ResNet-18 and ACT policy network | L1 action reconstruction + 10 × KL |
+| SmolVLA | Frozen vision-language backbone. The action expert, state and action projections, and action-time MLP are trained. | Flow-matching MSE |
 
-| Checkpoint | nMAE ↓ | nRMSE ↓ | Mean joint R² ↑ |
-| --- | ---: | ---: | ---: |
-| ACT, 50k | 0.07877 | 0.13021 | 0.97642 |
-| SmolVLA, 50k | 0.06887 | 0.12566 | 0.97702 |
+Both optimizers update trainable weights directly. The saved configurations use zero LoRA adapters. The initial weight source for the historical SmolVLA run is unconfirmed. [Configs and implementation](docs/so101/training.md#parameter-updates)
 
-The offline diagnostic compares the first 50 predicted actions with recorded targets at **15 observations from five training episodes**. nMAE and nRMSE use the per-joint training-action standard deviation. The robot recordings document selected physical runs. The aggregate physical success rate remains unreported because the complete attempt log is unavailable. [Evaluation protocol and limitations](docs/so101/evaluation.md) · [Metrics CSV](results/so101/checkpoint_metrics.csv)
+![Separate ACT and SmolVLA training loss curves from the released logs](media/so101/paper/training-loss.png)
 
-[![Four frames from the physical SO-101 pick-and-place recording](media/so101/task-sequence.webp)](media/so101/deployment-trial06-telemetry.mp4?raw=true)
+**Training loss.** Each panel uses its policy's own objective and logarithmic vertical scale. [Vector PDF](media/so101/paper/training-loss.pdf)
 
-**Trial 06** shows the fixed view, the saved wrist view and six-joint telemetry over 18.77 seconds. Upstream labels the run SmolVLA based on maintainer confirmation. The wrist recording ends at 14.20 seconds, and the video marks the missing interval. The telemetry plots measured joint positions and the position targets sent to the servos. [Trial 06 MP4](media/so101/deployment-trial06-telemetry.mp4?raw=true) · [Trial 03 failure recording](media/so101/deployment-trial03-two-view.mp4?raw=true) · [Trial inventory](results/so101/physical_trials.csv)
+![ACT and SmolVLA checkpoint action errors on the same recorded observations](media/so101/paper/checkpoint-action-fit.png)
+
+**Checkpoint action fit.** Both policies are compared with the recorded 50-step targets at the same 15 observations from five training episodes. At 50k steps ACT and SmolVLA have nMAE of 0.07877 and 0.06887, respectively. [Vector PDF](media/so101/paper/checkpoint-action-fit.pdf) · [Metrics CSV](results/so101/checkpoint_metrics.csv) · [Method](docs/so101/evaluation.md#diagnostic-method)
 
 ## Reproduce the offline metrics
 
@@ -47,6 +51,8 @@ The saved prediction arrays allow the published diagnostic metrics to be recompu
 python -m pip install numpy
 python scripts/so101/verify_results.py
 ```
+
+For the two paper-style figures, install Matplotlib and run `python scripts/so101/plot_paper_results.py`. [Figure sources](docs/so101/evaluation.md#paper-style-figures)
 
 To collect new data, train a policy and run it on hardware, follow the guides below. Training requires the corresponding dataset, and deployment requires a compatible checkpoint and its processor assets.
 

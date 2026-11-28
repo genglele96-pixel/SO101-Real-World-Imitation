@@ -19,6 +19,19 @@ Both policies were trained on a remote Linux GPU server using the same 55 demons
 
 The original GPU, full Linux environment lock and SmolVLA initialization command were not saved. The workflow below specifies a compatible new run. The retained `gradient_accumulation_steps` field is config metadata; this trainer has no accumulation loop and the recorded value is 1.
 
+## Parameter updates
+
+Both runs use direct AdamW updates on trainable weights. The saved recipes and the corresponding training code contain no LoRA adapters.
+
+| Policy | Parameters updated | Training objective |
+| --- | --- | --- |
+| ACT | The ImageNet-initialized ResNet-18 backbone and the ACT policy network are both included in the optimizer, with `1e-5` for each group. The policy network includes the conditional VAE. | Masked L1 action reconstruction plus KL divergence with weight 10. |
+| SmolVLA | The SmolVLM2 vision-language backbone is frozen by `train_expert_only=true`. The action expert, state projection (`train_state_proj=true`), action input/output projections and action-time MLP receive direct updates. | Flow-matching mean squared error with padded steps masked. |
+
+ACT uses the weights specified by `pretrained_backbone_weights` when constructing its visual backbone. The saved ACT training configuration has `resume=true`, so it describes a resumed run. [ACT checkpoint configuration](../../configs/so101/act_50k/train_config.json) · [ACT optimizer and objective](../../src/lerobot/policies/act/modeling_act.py)
+
+SmolVLA's saved `load_vlm_weights=false` controls loading of separate VLM weights during model construction. The policy factory can also load a complete policy checkpoint from a runtime `--policy.path`. The historical startup command is unavailable, so the initial weight source for the reported run is unconfirmed. The fresh-run recipe below loads the published SmolVLM2 backbone with `load_vlm_weights=true` and uses the same freeze flags. [Saved SmolVLA configuration](../../configs/so101/smolvla_50k/train_config.json) · [Fresh-run configuration](../../configs/so101/train_smolvla.json) · [Backbone freeze implementation](../../src/lerobot/policies/smolvla/smolvlm_with_expert.py) · [Policy and objective](../../src/lerobot/policies/smolvla/modeling_smolvla.py) · [Policy factory](../../src/lerobot/policies/factory.py)
+
 <a id="remote-training"></a>
 ## Transfer code and data
 

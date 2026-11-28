@@ -12,6 +12,22 @@ python scripts/so101/plot_results.py
 
 The ACT loss CSV contains rounded terminal exports every 200 steps. SmolVLA's original CSV contains 100-step windows; the 200-step display CSV averages adjacent pairs. Their loss objectives differ, so the plots use separate axes.
 
+## Paper-style figures
+
+| Figure | Data shown | Download |
+| --- | --- | --- |
+| Training loss | Every logged ACT point at 200-step intervals and every SmolVLA 100-step window. The two policies use separate logarithmic axes for their different objectives. | [PNG](../../media/so101/paper/training-loss.png) · [Vector PDF](../../media/so101/paper/training-loss.pdf) |
+| Checkpoint action fit | nMAE and nRMSE across five checkpoints per policy. Both policies use the same sample set, action horizon and normalization. | [PNG](../../media/so101/paper/checkpoint-action-fit.png) · [Vector PDF](../../media/so101/paper/checkpoint-action-fit.pdf) |
+
+The presentation follows the separate metric panels in Figure 5 of Chi et al.'s *Diffusion Policy* in *The International Journal of Robotics Research*. The curves and points come from this repository's recorded runs. Each policy has one training run. [Figure reference](https://journals.sagepub.com/doi/full/10.1177/02783649241273668) · [ACT logs](../../results/so101/act_training_metrics.csv) · [Combined logs](../../results/so101/training_metrics.csv) · [Checkpoint metrics](../../results/so101/checkpoint_metrics.csv)
+
+Run the plotting script at the repository root with Matplotlib installed. The figures require only the published CSVs. [Plotting source](../../scripts/so101/plot_paper_results.py) · [Training objectives and updated parameters](training.md#parameter-updates)
+
+```bash
+python -m pip install matplotlib
+python scripts/so101/plot_paper_results.py
+```
+
 ## Diagnostic method
 
 | Item | Method |
@@ -74,10 +90,14 @@ The fixed view contains 563 frames (18.77 s); the wrist view contains 426 (14.20
 | `deployment-trial04-two-view.*` | Full 12.63 s; cable handling and reset included |
 | `deployment-trial03-two-view.*` | Full 12.23 s; box tips before placement |
 | `teleoperation-episode54.*` | Full 12.23 s human demonstration |
+| `showcase/teleoperation-episode54.mp4` | Same 367 frames at 30 FPS with the text bands cropped from the original two-view recording |
+| `showcase/deployment-trial06.jpg` | Fixed-camera frame 385 from the native Trial 06 MP4, used as the homepage cover |
 | `task-sequence.webp` | Trial06 fixed frames 241, 321, 401, 482 |
 | `camera-inputs.webp` | Both views at frame210 of demonstration54 |
 
-All videos play at 1× without time cuts. Two-view MP4s are 1280×600 at 30 FPS; their GIFs are 768×360 at 10 FPS. Camera orientation and field of view stay unchanged. Display upscaling cannot recover details lost to focus or compression. The native 640×480 video remains available.
+All videos play at 1× without time cuts. The original two-view composites are 1280×600 at 30 FPS. Their GIFs are 768×360 at 10 FPS. Camera orientation and field of view stay unchanged. Display sharpness is limited by the original focus and compression. The native 640×480 video remains available.
+
+The clean Episode 54 edit uses `crop=1280:480:0:76` on the 1280×600 two-view video. This keeps the full image from each camera and the original timestamps. The homepage cover opens the native 640×480 Trial 06 video. [Clean demonstration](../../media/so101/showcase/teleoperation-episode54.mp4) · [Native deployment footage](../../media/so101/deployment-trial06.mp4)
 
 The [media manifest](../../results/so101/media_manifest.json) records source SHA256 hashes, frame counts and processing. Source times are preserved file modification times, not authenticated capture dates. Selected MP4s use H.264 and ordinary Git storage; GIFs provide GitHub previews.
 
